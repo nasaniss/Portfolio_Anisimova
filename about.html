@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обо мне — Анастасия</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page">
+    <a href="index.html" class="back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Назад
+    </a>
+
+    <h1 class="r">Обо мне</h1>
+
+    <p class="about-text r">
+        UX-исследователь с академическим бэкграундом в социологии. Магистр СПбГУ, обмен в Карловом университете (Прага). Веду полный цикл исследований &mdash; от выявления зон роста до защиты рекомендаций перед командой.
+    </p>
+
+    <div class="sub-label r">Методы</div>
+    <div class="chips r">
+        <span class="chip">CustDev</span>
+        <span class="chip">UX-тесты</span>
+        <span class="chip">A/B тесты</span>
+        <span class="chip">JTBD</span>
+        <span class="chip">Clickstream</span>
+        <span class="chip">LJM / CJM</span>
+        <span class="chip">Hallway Testing</span>
+        <span class="chip">Опросы</span>
+        <span class="chip">Глубинные интервью</span>
+        <span class="chip">Expert Review</span>
+    </div>
+
+    <div class="sub-label r">Инструменты</div>
+    <div class="chips r">
+        <span class="chip">Figma</span>
+        <span class="chip">MIRO</span>
+        <span class="chip">Excel</span>
+        <span class="chip">PowerPoint</span>
+        <span class="chip">SPSS</span>
+        <span class="chip">R</span>
+        <span class="chip">Python</span>
+        <span class="chip">SurveyStudio</span>
+        <span class="chip">Alchemer</span>
+        <span class="chip">Pathway</span>
+        <span class="chip">Hotjar</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sub-label r">Образование</div>
+    <div class="edu-list">
+        <div class="edu-item r">
+            <div class="edu-yr">2018 — 2020</div>
+            <div class="edu-deg">Магистр социологии</div>
+            <div class="edu-sch">СПбГУ, кафедра прикладной и отраслевой социологии</div>
+        </div>
+        <div class="edu-item r rd1">
+            <div class="edu-yr">2020</div>
+            <div class="edu-deg">Exchange Student</div>
+            <div class="edu-sch">Charles University, Prague</div>
+        </div>
+        <div class="edu-item r rd2">
+            <div class="edu-yr">2014 — 2018</div>
+            <div class="edu-deg">Бакалавр социологии</div>
+            <div class="edu-sch">СПбГУ, кафедра социологии молодежи</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('v'); }), { threshold: 0.1 });
+    document.querySelectorAll('.r').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>

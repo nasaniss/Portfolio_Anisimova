@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кейсы — Анастасия</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cases-page { max-width: 760px; }
+
+        /* ── CASE CARD ── */
+        .cs {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            overflow: hidden;
+            transition: box-shadow 0.35s, transform 0.35s;
+            position: relative;
+            contain: paint;
+        }
+        .cs:hover {
+            box-shadow: 0 12px 40px rgba(26, 29, 26, 0.06);
+            transform: translateY(-2px);
+        }
+
+        /* accent stripe top */
+        .cs::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .cs:hover::before, .cs.open::before { opacity: 1; }
+
+        .cs-head {
+            padding: 1.75rem 2rem 1.5rem;
+            cursor: pointer;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        /* decorative number */
+        .cs-num { display: none; }
+
+        .cs-title {
+            font-family: var(--serif);
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 0.35rem;
+        }
+
+        .cs-sub {
+            font-size: 0.86rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 0.65rem;
+        }
+
+        .cs-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
+
+        .cs-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            align-items: flex-end;
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .cs-metric {
+            background: var(--accent-soft);
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .cs-metric-val {
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .cs-metric-lbl {
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 0.1rem;
+        }
+
+        .cs-expand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            font-family: var(--sans);
+            color: var(--accent);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .cs-expand svg {
+            width: 14px; height: 14px;
+            transition: transform 0.35s;
+        }
+        .cs.open .cs-expand svg { transform: rotate(180deg); }
+
+        /* ── EXPANDED BODY ── */
+        .cs-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cs.open .cs-body { max-height: 4000px; }
+
+        .cs-body-inner {
+            padding: 0 2rem 2rem;
+            border-top: 1px solid var(--border);
+            margin: 0 2rem;
+            padding-top: 1.5rem;
+        }
+
+        /* context block */
+        .cs-context {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .cs-field {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+        }
+        .cs-field-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 0.2rem;
+        }
+        .cs-field-val {
+            font-size: 0.84rem;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .cs-text {
+            font-size: 0.86rem;
+            color: var(--muted);
+            line-height: 1.75;
+            margin-bottom: 0.5rem;
+        }
+
+        /* phase/stage markers */
+        .cs-phase {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+            position: relative;
+        }
+
+        .cs-phase-marker {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.1rem;
+        }
+
+        .cs-phase-title {
+            font-family: var(--serif);
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.35;
+            padding-top: 0.15rem;
+        }
+
+        /* connector line between phases */
+        .cs-phase + .cs-text {
+            margin-left: 42px;
+        }
+        .cs-phase + .cs-text + .cs-text {
+            margin-left: 42px;
+        }
+        .cs-phase ~ .cs-insight {
+            margin-left: 42px;
+        }
+        .cs-phase ~ .cs-text:not(.cs-phase ~ .cs-phase ~ .cs-text) {
+            margin-left: 42px;
+        }
+
+        /* Simplify: just indent content after phase headers */
+        .cs-indented { margin-left: 42px; }
+
+        /* insight callout */
+        .cs-insight {
+            border-left: 3px solid var(--accent);
+            background: var(--accent-soft);
+            border-radius: 0 10px 10px 0;
+            padding: 1rem 1.25rem;
+            margin: 0.75rem 0;
+        }
+        .cs-insight p {
+            font-size: 0.84rem;
+            color: var(--text);
+            line-height: 1.7;
+            margin: 0;
+        }
+        .cs-insight strong {
+            color: var(--accent);
+        }
+
+        /* impact box */
+        .cs-impact {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .cs-impact-title {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+        .cs-impact p {
+            font-size: 0.84rem;
+            line-height: 1.7;
+            color: #fff;
+            margin: 0;
+        }
+
+        /* reflection box (for case 4) */
+        .cs-reflection {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1rem;
+            border-left: 3px solid var(--dim);
+        }
+        .cs-reflection p {
+            font-size: 0.84rem;
+            font-style: italic;
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            .cs-head { padding: 1.25rem 1.25rem 1rem; grid-template-columns: 1fr; gap: 0.75rem; }
+            .cs-metrics { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+            .cs-body-inner { padding: 0 1.25rem 1.5rem; margin: 0 1.25rem; }
+            .cs-context { grid-template-columns: 1fr; }
+            .cs-num { display: none; }
+            .cs-indented { margin-left: 0; }
+            .cs-phase ~ .cs-insight { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page cases-page">
+    <a href="index.html" class="back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Назад
+    </a>
+
+    <h1 class="r">Кейсы</h1>
+
+    <!-- ═══════════ Case 1 ═══════════ -->
+    <div class="cs r" onclick="toggle(this)">
+        <div class="cs-num">01</div>
+        <div class="cs-head">
+            <div>
+                <div class="cs-title">Программа исследований стрима дополнительных услуг</div>
+                <div class="cs-sub">Как серия ресерчей подняла выручку от дополнительных услуг на ~94% за год</div>
+                <div class="cs-tags tags"><span class="tag">CSI</span><span class="tag">Концепт-тест</span><span class="tag">UX-тест MVP</span><span class="tag">Количественный опрос</span></div>
+                <button class="cs-expand">Подробнее <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <div class="cs-metrics">
+                <div class="cs-metric"><div class="cs-metric-val">+94%</div><div class="cs-metric-lbl">выручка за год</div></div>
+            </div>
+        </div>
+        <div class="cs-body">
+            <div class="cs-body-inner">
+
+                <div class="cs-context">
+                    <div class="cs-field"><div class="cs-field-label">Бизнес-задача</div><div class="cs-field-val">Поднять долю заказов с ДУ + средний чек</div></div>
+                    <div class="cs-field"><div class="cs-field-label">Моя роль</div><div class="cs-field-val">Весь исследовательский цикл направления</div></div>
+                </div>
+
+                <p class="cs-text">Крупный российский OTA, сегмент авиабилетов. Дополнительные услуги — одна из ключевых статей маржинальной выручки, но исторически конверсия была ниже потенциальной. Вела ряд исследований: от поиска потребностей до оптимизации дизайна и содержания карточек услуг. Работала в связке с продактом, дизайнером и аналитиком.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">1</div><div class="cs-phase-title">Мониторинг открытых ответов CSI + концепт-тест</div></div>
+                <p class="cs-text cs-indented">В рамках регулярного замера CSI выполнялся тематический анализ открытых ответов — ответов на вопрос «чего вам не хватило». Выделила устойчивую тему: часть пользователей хотела выбирать и покупать место в самолёте на нашем сервисе, без перехода на сайт авиакомпании.</p>
+                <p class="cs-text cs-indented">Для команды это было неочевидным инсайтом — сущность «выбор места» традиционно жила на стороне авиакомпании. Количественная оценка идеи через концепт-тест показала, что потенциал услуги высокий. <strong>Решение:</strong> запустить разработку фичи «Выбор места».</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">2</div><div class="cs-phase-title">UX-тестирование MVP на живом продукте</div></div>
+                <p class="cs-text cs-indented">Как только команда выкатила MVP, провели модерированное UX-тестирование на сайте под тестовым доступом (N=8, 40–50 минут, Zoom, выборка смешанная — пользователи нашего сервиса и пользователи конкурентов, десктоп и мобильный веб).</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">3</div><div class="cs-phase-title">Исследование обязательного шага выбора места</div></div>
+                <p class="cs-text cs-indented">Продуктовый вопрос был острым: делать ли шаг «выбор места» в виде отдельной страницы, через которую обязательно проходят все пользователи? Гипотеза — обязательный шаг поднимет конверсию в ДУ. Страх — спровоцирует негативную реакцию и обвинения в навязывании. Был спроектирован количественный unmoderated-тест в Pathway (first-click + задание на прототипах).</p>
+
+                <div class="cs-insight cs-indented">
+                    <p><strong>Инсайт:</strong> около трети пользователей не понимали, что услуга платная — серьёзный коммуникационный разрыв, напрямую влияющий на доверие.</p>
+                </div>
+
+                <p class="cs-text cs-indented">Отдельно подсветила этический вопрос: не стоит делать выбор мест обязательным шагом, если пользователь не понимает, что он платный. Это была принципиальная позиция, которая повлияла на решение продукта не запускать самый агрессивный вариант.</p>
+                <p class="cs-text cs-indented"><strong>Решение:</strong> рекомендовала явное указание стоимости на кнопке («Подтвердить выбор места за N&nbsp;₽»). На проверенных в тесте прототипах считываемость платности выросла с 64% до 87%.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">4</div><div class="cs-phase-title">Оптимизация карточек страховых услуг</div></div>
+                <p class="cs-text cs-indented">Когда базовый флоу выбора места стал работать, задача сместилась на следующую по объёму услугу — страхование (полётная, от отмены, медицинская, «100% возврат»). Из предыдущего опыта знали, что изменение текстов карточек даёт прирост конверсии. Но текущие тексты уже были оптимизированы «лежащим на поверхности» способом. Нужен был более глубокий срез по драйверам покупки.</p>
+                <p class="cs-text cs-indented"><strong>Метод:</strong> количественный опрос (n=400, квотирование по полу, возрасту, опыту покупки страховок).</p>
+
+                <div class="cs-insight cs-indented">
+                    <p><strong>Инсайт:</strong> покупка страховки — эмоциональное, а не рациональное решение. 85% тех, кто покупал страховку, относятся к ней позитивно, при этом мало кто сравнивает условия. Главный драйвер — «эмоциональное спокойствие» (49–61%). Пользователи покупают снижение тревожности, а не полис.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Инсайт:</strong> пользователи не различают пограничные продукты — не понимают разницы между страховкой от отмены рейса и от отмены поездки, путают «медицинскую» и «туристическую». Это прямо снижает решительность в покупке.</p>
+                </div>
+
+                <p class="cs-text cs-indented"><strong>Рекомендации:</strong> сместить фокус с «характеристик полиса» на ситуации («если задержат рейс, если потеряете чемодан, если собираетесь в горы»); добавить микро-кейсы; переименовать сущности в более «кейсовые»; указывать стоимость «в цене чашки кофе»; вынести медицинскую страховку выше при международных рейсах.</p>
+
+                <div class="cs-impact">
+                    <div class="cs-impact-title">Влияние на продукт</div>
+                    <p>За 1 год выручка от ДУ выросла на ~94%. Конкретные решения: запуск фичи «Выбор места» (по сигналу из CSI); реорганизация порядка блоков ДУ на чекауте; решение не делать шаг обязательным до исправления коммуникации платности; переработка текстов карточек страховок с фокусом на «спокойствие» и ситуативные кейсы.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ Case 2 ═══════════ -->
+    <div class="cs r rd1" onclick="toggle(this)">
+        <div class="cs-num">02</div>
+        <div class="cs-head">
+            <div>
+                <div class="cs-title">Сравнительное исследование календарей цен</div>
+                <div class="cs-sub">Как один ресерч дал три продуктовых результата</div>
+                <div class="cs-tags tags"><span class="tag">UX-тест</span><span class="tag">Прототипы</span><span class="tag">A/B</span></div>
+                <button class="cs-expand">Подробнее <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <div class="cs-metrics">
+                <div class="cs-metric"><div class="cs-metric-val">+5%</div><div class="cs-metric-lbl">RT-продажи</div></div>
+                <div class="cs-metric"><div class="cs-metric-val">+6%</div><div class="cs-metric-lbl">конверсия</div></div>
+                <div class="cs-metric"><div class="cs-metric-val">+6.2%</div><div class="cs-metric-lbl">ARPPU</div></div>
+            </div>
+        </div>
+        <div class="cs-body">
+            <div class="cs-body-inner">
+
+                <div class="cs-context">
+                    <div class="cs-field"><div class="cs-field-label">Бизнес-задача</div><div class="cs-field-val">Увеличить долю RT-продаж и средний чек</div></div>
+                    <div class="cs-field"><div class="cs-field-label">Моя роль</div><div class="cs-field-val">Методология, рекрут, модерация, анализ, рекомендации</div></div>
+                </div>
+
+                <p class="cs-text">Крупный российский OTA, сегмент авиабилетов. В авиа наблюдалась низкая доля RT-поисков из формы поиска на мобильном. Команда discovery предположила, что проблема в реализации календаря цен: пользователи не понимают, как выбрать маршрут «туда-обратно».</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">1</div><div class="cs-phase-title">Метод</div></div>
+                <p class="cs-text cs-indented">UX-тест, 10 участников, ~1,5 часа, рекрут через подрядчика. Десктоп с показом мобильных прототипов. Сравнивали три версии календаря: текущую на сайте и два прототипа. Выборку специально разделили пополам: 5 пользователей, предпочитающих покупать RT в одной покупке, и 5 — поэтапно. Это позволило увидеть, как разные паттерны покупки реагируют на одну и ту же реализацию.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">2</div><div class="cs-phase-title">Ключевые инсайты</div></div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Пустая ячейка = нет билетов.</strong> Пользователи интерпретируют отсутствие цены как «рейсов на эту дату нет» и даже не пробуют кликать. Это напрямую съедает воронку: часть потенциальных поисков просто не случается.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>«Зелёные цены».</strong> Пользователи активно выискивают «зелёненькое» — цветовое выделение низких цен считывается как позитивный сигнал и напрямую влияет на клик в поиск.</p>
+                </div>
+
+                <div class="cs-phase"><div class="cs-phase-marker">3</div><div class="cs-phase-title">Сравнение версий</div></div>
+                <p class="cs-text cs-indented"><strong>Текущая версия</strong> не драйвила на RT-заказ — в календаре не было визуальных зацепок, напоминающих о покупке в обе стороны.</p>
+                <p class="cs-text cs-indented"><strong>Два отдельных окна «туда» и «обратно»</strong> — проигрышная. Простая в работе, но пользователь не видит общую цену за RT, паттерн воспринимается как устаревший.</p>
+                <p class="cs-text cs-indented"><strong>Единый календарь с инпутами</strong> — наиболее удачная. Драйвит RT за счёт: двух инпутов-полей с датами вверху, подсказки-онбординга у инпута «обратно», кнопки «Смотреть только туда». Пользователь сразу видит итоговую цену RT.</p>
+
+                <div class="cs-impact">
+                    <div class="cs-impact-title">Влияние на продукт</div>
+                    <p>Рекомендованная версия после A/B раскатки: +5% доля RT-продаж. «Озеленение цен» на RT и OW: +6% конверсия в заказ. Повышение покрытия цен в календаре: +6,21% ARPPU (значимый) и +3,28% AOV (незначимый).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ Case 3 ═══════════ -->
+    <div class="cs r rd2" onclick="toggle(this)">
+        <div class="cs-num">03</div>
+        <div class="cs-head">
+            <div>
+                <div class="cs-title">Редизайн главной страницы</div>
+                <div class="cs-sub">Коридорное тестирование как pre-dev проверка</div>
+                <div class="cs-tags tags"><span class="tag">Коридорное тестирование</span><span class="tag">Глубинное интервью</span><span class="tag">UX-тест</span></div>
+                <button class="cs-expand">Подробнее <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <div class="cs-metrics">
+                <div class="cs-metric"><div class="cs-metric-val">+3 п.п.</div><div class="cs-metric-lbl">CTR блока</div></div>
+                <div class="cs-metric"><div class="cs-metric-val">+2 п.п.</div><div class="cs-metric-lbl">search start</div></div>
+            </div>
+        </div>
+        <div class="cs-body">
+            <div class="cs-body-inner">
+
+                <div class="cs-context">
+                    <div class="cs-field"><div class="cs-field-label">Бизнес-задача</div><div class="cs-field-val">Повысить конверсию в саджест и покупку, увеличить юзедж блоков</div></div>
+                    <div class="cs-field"><div class="cs-field-label">Моя роль</div><div class="cs-field-val">Методология, проведение, анализ, рекомендации, сопровождение до раскатки</div></div>
+                </div>
+
+                <p class="cs-text">В рамках стрима продвижения команда готовила редизайн главной страницы. Перед передачей в разработку нужно было убедиться, что содержимое блоков имеет ценность для пользователя и корректно считывается.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">1</div><div class="cs-phase-title">Почему коридорное тестирование</div></div>
+                <p class="cs-text cs-indented">У команды не было времени на полноценное исследование на внешних пользователях до передачи в разработку. Вместе с заказчиком сознательно выбрали коридорное тестирование как быстрый способ отфильтровать явные проблемы восприятия, названий, интерфейса и логики блоков до того, как решение уйдёт в продакшн. Цель — собрать быструю обратную связь по содержанию и удобству до того, как это станет дорого менять.</p>
+                <p class="cs-text cs-indented">Ограничения метода осознавали и максимально минимизировали — в выборку попали коллеги не из продукта (бухгалтеры, HR-ы, безопасники и пр.).</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">2</div><div class="cs-phase-title">Метод</div></div>
+                <p class="cs-text cs-indented">Коридорное тестирование с элементами глубинного интервью и UX-тестом готовых макетов, 10 участников, ~1 час каждый. В выборку брала коллег с разным путешественническим опытом и разными паттернами покупки. Исследование шло в два этапа: после первого этапа часть блоков пересобрали вместе с дизайнером. На втором — повторная проверка изменённых блоков.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">3</div><div class="cs-phase-title">Ключевые инсайты</div></div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Персонализация — главный запрос.</strong> Пользователи ожидают, что главная учитывает город, частоту и стиль путешествий, историю поиска. Карта аудиторий (промохантеры, диджитал-номады, работники 5/2, путешественники по России) стала основой для дальнейшей работы над сегментацией.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Главная — не для «вдохновения».</strong> Пользователи приходят искать билет через форму поиска. Контентные блоки должны попадать в поле зрения без скролла — особенно критично на мобильном.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>«Выгодные билеты» — самый сильный блок.</strong> Работает на «залипание». Рекомендация — сильнее выделять даты поездки, что важно для пользователей с графиком 5/2.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>«от N ₽» снижает доверие.</strong> Пользователи считают это маркетинговой уловкой. Рекомендация — «можно слетать за N ₽» или цена туда-обратно явно.</p>
+                </div>
+
+                <div class="cs-impact">
+                    <div class="cs-impact-title">Влияние на продукт</div>
+                    <p>CTR блока «Выгодные билеты» +3 п.п. Search start rate +2 п.п. Карта аудиторий и сценариев стала основой для последующей работы команды над персонализацией главной.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ Case 4 ═══════════ -->
+    <div class="cs r rd3" onclick="toggle(this)">
+        <div class="cs-num">04</div>
+        <div class="cs-head">
+            <div>
+                <div class="cs-title">Сегментация топовых покупателей авиа</div>
+                <div class="cs-sub">Как связка «аналитики + ресерчеры» поймала системные ошибки в кластеризации</div>
+                <div class="cs-tags tags"><span class="tag">Глубинные интервью</span><span class="tag">Кластерный анализ</span><span class="tag">Валидация модели</span></div>
+                <button class="cs-expand">Подробнее <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <div class="cs-metrics">
+                <div class="cs-metric"><div class="cs-metric-val">4</div><div class="cs-metric-lbl">кластера проверено</div></div>
+            </div>
+        </div>
+        <div class="cs-body">
+            <div class="cs-body-inner">
+
+                <div class="cs-context">
+                    <div class="cs-field"><div class="cs-field-label">Бизнес-задача</div><div class="cs-field-val">Сегментация для персонализации, коммуникаций, приоритизации фич</div></div>
+                    <div class="cs-field"><div class="cs-field-label">Моя роль</div><div class="cs-field-val">Методология валидации, рекрут, модерирование, кодирование ошибок модели</div></div>
+                </div>
+
+                <p class="cs-text">У команд аналитики и ресерча появилась идея собрать сегментацию топовых покупателей. Первая версия кластеризации (KMeans, 10 кластеров, на данных о заказах) выглядела технически корректно, но было опасение насчёт корректности выделенных сегментов.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">1</div><div class="cs-phase-title">Качественная валидация кластеров</div></div>
+                <p class="cs-text cs-indented">Аналитики отдали кластеры с описанием признаков. Взяли 4 целевых — самые спорные. На каждый рекрутили реальных пользователей по 5–8 человек. Глубинные интервью, ~1 час: история путешествий, паттерны покупки, принятие решений, использование ДУ (сверка с тем, что аналитики «видели» в данных).</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">2</div><div class="cs-phase-title">Рекомендации и перестройка модели</div></div>
+                <p class="cs-text cs-indented">По итогам интервью собрала список систематических ошибок: что кластеризация читала неправильно, какие признаки вводят в заблуждение, какие стоит добавить или переопределить.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker">3</div><div class="cs-phase-title">Количественная валидация v2</div></div>
+                <p class="cs-text cs-indented">Аналитики переобучили модель с учётом рекомендаций (9 кластеров). Часть кластеров сохранила ядро (82–99%), часть перестроилась существенно.</p>
+
+                <div class="cs-phase"><div class="cs-phase-marker" style="background: #B85C4A;">!</div><div class="cs-phase-title">Какие ошибки нашли</div></div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>«Потерянные» = не потерянные.</strong> Модель относила к «ушедшим» клиентов, у которых заказы делались с другой почты.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Ошибочная склейка «пересадочников».</strong> Кластер «часто летает с пересадками в один день» — на деле два разных пассажира на один день.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>Первый класс ЖД ≠ премиум.</strong> Модель интерпретировала «покупает 1 класс ЖД» как маркер премиум. На деле — «Ласточка», где 1 класс не премиальная сущность.</p>
+                </div>
+                <div class="cs-insight cs-indented">
+                    <p><strong>«Домашний город» неустойчив.</strong> Мск/СПб при любой поездке оттуда = домашний. Но часть — транзит. Поездки для других пассажиров также искажали сегменты.</p>
+                </div>
+
+                <div class="cs-reflection">
+                    <p><strong>Рефлексия.</strong> Сегментация не стала рабочим инструментом — не нашлось бизнес-владельца с KPI. Главный урок: кто бизнес-заказчик и как он измеряет эффект, нужно фиксировать до старта проекта. В следующий раз не запускала бы без конкретных стримов, обязующихся использовать результат в ближайшем квартале.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggle(el) {
+        const wasOpen = el.classList.contains('open');
+        document.querySelectorAll('.cs.open').forEach(c => c.classList.remove('open'));
+        if (!wasOpen) el.classList.add('open');
+    }
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('v'); }), { threshold: 0.08 });
+    document.querySelectorAll('.r').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
